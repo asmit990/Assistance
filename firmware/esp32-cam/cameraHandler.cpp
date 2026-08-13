@@ -1,4 +1,4 @@
-// ---- AI-Thinker ESP32-CAM fixed camera pin map ----
+
 #define PWDN_GPIO_NUM     32
 #define RESET_GPIO_NUM    -1
 #define XCLK_GPIO_NUM      0
@@ -53,14 +53,33 @@ bool cameraInit() {
 
   if(psramFound()) {
     config.frame_size = FRAMESIZE_VGA;
-
     config.jpeg_quality = 12;
     config.fb_count = 2;
     config.fb_location = CAMERA_FB_IN_PSRAM;
   } else {
-    config.frame_size   = FRAMESIZE_QVGA;   
-    config.jpeg_quality  = 15;
-    config.fb_count      = 1;
-    config.fb_location   = CAMERA_FB_IN_DRAM;
+    config.frame_size = FRAMESIZE_QVGA;   
+    config.jpeg_quality = 15;
+    config.fb_count = 1;
+    config.fb_location = CAMERA_FB_IN_DRAM;
   }
+
+
+  esp_err_t err = esp_camera_init(&config);
+
+  if( err != ESP_OK) {
+    Serial.printf("Camera init failed with error 0x%x", err);
+    return false;
+  }
+  return true; 
+}
+
+
+camerafb_t* captureFrame() {
+    camera_fb_t* fb = esp_camera_fb_get();
+    if (!fb) {
+        Serial.println("Camera capture failed"); 
+        return nullptr;  
+    }
+    
+    return fb;
 }
